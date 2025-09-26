@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON 编辑器测试验证</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+        }
+        .test-section h2 {
+            color: #2c3e50;
+            margin-top: 0;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .editor-container {
+            margin-bottom: 20px;
+        }
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button.success {
+            background: #28a745;
+        }
+        button.success:hover {
+            background: #1e7e34;
+        }
+        button.danger {
+            background: #dc3545;
+        }
+        button.danger:hover {
+            background: #c82333;
+        }
+        button.warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        button.warning:hover {
+            background: #e0a800;
+        }
+        #status {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .valid {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .invalid {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .test-results {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+        }
+        .test-item {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+            background: white;
+            border: 1px solid #dee2e6;
+        }
+        .test-item.pass {
+            border-left: 4px solid #28a745;
+            background: #f8fff9;
+        }
+        .test-item.fail {
+            border-left: 4px solid #dc3545;
+            background: #fff8f8;
+        }
+        .test-item h4 {
+            margin: 0 0 5px 0;
+            color: #495057;
+        }
+        .test-item .description {
+            color: #6c757d;
+            font-size: 14px;
+        }
+        .test-item .result {
+            margin-top: 5px;
+            font-weight: bold;
+        }
+        .test-item.pass .result {
+            color: #28a745;
+        }
+        .test-item.fail .result {
+            color: #dc3545;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>JSON 编辑器测试验证</h1>
+        
+        <!-- 基础功能测试 -->
+        <div class="test-section">
+            <h2>基础功能测试</h2>
+            <div id="status"></div>
+            <div class="editor-container">
+                <div id="json-editor"></div>
+            </div>
+            
+            <div class="buttons">
+                <button onclick="getJSON()">获取 JSON</button>
+                <button onclick="setValidJSON()">设置有效 JSON</button>
+                <button onclick="formatJSON()">格式化 JSON</button>
+            </div>
+        </div>    
+    <script src="dist/json-editor.js"></script>
+    <script>
+        let editor;
+        // 初始化编辑器
+        document.addEventListener('DOMContentLoaded', function() {
+            const editorElement = document.getElementById('json-editor');
+            editor = JSONEditor.createJSONEditor(editorElement, JSON.stringify({}, null, 4));
+            
+            // 监听自动校验事件
+            editorElement.addEventListener('jsonValidation', function(event) {
+                const { isValid, timestamp, errorMessage } = event.detail;
+                updateValidationStatus(isValid, errorMessage);
+            });
+        });
+        
+        // 更新校验状态显示
+        function updateValidationStatus(isValid, errorMessage) {
+            const status = document.getElementById('status');
+            if (isValid) {
+                status.textContent = null;
+                status.className = '';
+            } else if (errorMessage) {
+                status.textContent =  errorMessage ? `${errorMessage}` : 'JSON 格式错误';
+                status.className = 'invalid';
+            }
+        }
+                
+        // 获取 JSON 内容
+        function getJSON() {
+            const content = editor.state.doc.toString();
+            alert('当前 JSON 内容:\n\n' + content);
+        }
+        
+        // 设置有效的 JSON
+        function setValidJSON() {
+            const validJSON = {
+                test: "有效数据",
+                number: 42,
+                array: [1, 2, 3],
+                nested: {
+                    key: "value"
+                }
+            };
+            updateEditor(JSON.stringify(validJSON, null, 2));
+        }
+        
+        // 格式化 JSON
+        function formatJSON() {
+            const success = JSONEditor.formatJSON(editor, 2);
+            if (success) {
+                const status = document.getElementById('status');
+                const timestamp = new Date().toLocaleTimeString();
+                status.textContent = `✨ ${timestamp} - JSON 已格式化`;
+                status.className = 'valid';
+            } else {
+                alert('无法格式化：JSON 格式无效');
+            }
+        }
+                
+        // 更新编辑器内容
+        function updateEditor(content) {
+            editor.dispatch({
+                changes: {
+                    from: 0,
+                    to: editor.state.doc.length,
+                    insert: content
+                }
+            });
+        }
+
+    </script>
+</body>
+</html>
